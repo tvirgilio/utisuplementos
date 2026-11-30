@@ -1,0 +1,30 @@
+# Copie para terraform.tfvars e ajuste. Nunca comite o terraform.tfvars real.
+project_id   = "SEU-PROJETO-GCP"
+region       = "us-central1"
+zone         = "us-central1-a"
+project_name = "utisup"
+environment  = "lab"
+
+# Máquinas (custo)
+master_machine_type = "e2-medium"
+worker_machine_type = "e2-small"
+worker_count        = 3
+provisioning_model  = "STANDARD" # troque por "SPOT" para gastar ~70% menos
+boot_disk_size_gb   = 20
+
+# Kubernetes
+k8s_series = "1.33"
+cni        = "flannel"
+
+# Domínio / Ingress
+domain_name       = "utisuplementos.store"
+manage_dns        = true                  # false = crie o A record no seu registrador
+enable_ingress    = true                  # Traefik + cert-manager (HTTPS)
+letsencrypt_email = "seu-email@exemplo.com"
+
+# Acesso
+# ssh_source_ranges = ["203.0.113.10/32"]
+
+# Orçamento (opcional) — pegue o ID com: gcloud billing accounts list
+# billing_account   = "XXXXXX-XXXXXX-XXXXXX"
+# budget_amount_usd = 50

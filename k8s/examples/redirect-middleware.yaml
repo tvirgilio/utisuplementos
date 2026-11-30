@@ -1,0 +1,15 @@
+# Middleware do Traefik que redireciona HTTP -> HTTPS.
+# Usado pelas Ingress com a annotation:
+#   traefik.ingress.kubernetes.io/router.middlewares: default-redirect-https@kubernetescrd
+#
+# Não usamos redirect global no entrypoint porque ele quebraria o desafio
+# HTTP-01 do Let's Encrypt (cert-manager precisa responder em HTTP :80).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: default
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

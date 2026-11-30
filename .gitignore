@@ -1,0 +1,23 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Variáveis reais e credenciais
+terraform.tfvars
+*.auto.tfvars
+*.json.key
+key.json
+
+# kubeconfig local
+kubeconfig
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
