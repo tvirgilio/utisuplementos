@@ -15,6 +15,10 @@ resource "google_billing_budget" "cluster" {
     }
   }
 
+  # Gasto real
+  threshold_rules {
+    threshold_percent = 0.25
+  }
   threshold_rules {
     threshold_percent = 0.5
   }
@@ -23,5 +27,11 @@ resource "google_billing_budget" "cluster" {
   }
   threshold_rules {
     threshold_percent = 1.0
+  }
+
+  # Projeção: avisa ANTES de estourar o teto no fim do mês
+  threshold_rules {
+    threshold_percent = 1.0
+    spend_basis       = "FORECASTED_SPEND"
   }
 }
