@@ -6,7 +6,7 @@
 #   ./scripts/create-budget.sh <BILLING_ACCOUNT_ID> [PROJECT_ID] [VALOR_USD]
 #
 # Exemplo:
-#   ./scripts/create-budget.sh 01C1B8-FCE9C4-4D2228 utisup-lab 50
+#   ./scripts/create-budget.sh <BILLING_ACCOUNT_ID> <PROJETO> 50
 #
 # Por que existe: o google_billing_budget do Terraform só roda depois que a
 # conta de billing está aberta e o projeto criado. Este script resolve o

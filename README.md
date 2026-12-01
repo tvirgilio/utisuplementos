@@ -105,13 +105,13 @@ Repositório: **https://github.com/tvirgilio/utisuplementos**
 ## 3. Pré-requisitos
 
 - Conta GCP com billing ativo e crédito disponível
-- [gcloud CLI](https://cloud.google.com/sdk/docs/install) autenticado:
-  ```bash
-  gcloud auth login
-  gcloud auth application-default login   # só se for rodar Terraform local
-  ```
+- [gcloud CLI](https://cloud.google.com/sdk/docs/install) instalado
 - [git](https://git-scm.com/downloads) (ou GitHub Desktop)
 - Terraform ≥ 1.6 **somente** se quiser rodar local (o CI já tem)
+
+> **Nada de credenciais neste repositório.** Conta, e-mail, token, chave ou
+> senha **não** são versionados nem documentados aqui. A ligação com a nuvem
+> e com o GitHub é feita fora do código, por quem administra o ambiente.
 
 ---
 
@@ -126,7 +126,10 @@ O `REPO` já vem como `tvirgilio/utisuplementos`. O script:
 - cria o bucket `gs://<projeto>-tfstate` para o state do Terraform
 - cria a service account `terraform-runner` com as permissões necessárias
 - cria o Workload Identity Pool/Provider restrito **a esse repositório**
-- imprime os **secrets** e **variables** para cadastrar no GitHub
+
+> As permissões e os valores de acesso são conferidos **fora do repositório**
+> (no painel do GitHub e no console da GCP). Nada disso é copiado para o
+> código, para o README ou para arquivos versionados.
 
 > Para o alerta de orçamento funcionar, a SA do Terraform precisa de
 > `roles/billing.admin` na **conta de billing** (não no projeto):
@@ -139,35 +142,7 @@ O `REPO` já vem como `tvirgilio/utisuplementos`. O script:
 
 ---
 
-## 5. Passo 2 — Configurar o GitHub
-
-Em `github.com/tvirgilio/utisuplementos` → **Settings → Secrets and variables → Actions**
-
-| Tipo | Nome | Valor |
-|---|---|---|
-| Secret | `GCP_WORKLOAD_IDENTITY_PROVIDER` | saída do bootstrap |
-| Secret | `GCP_SERVICE_ACCOUNT` | saída do bootstrap |
-| Variable | `GCP_PROJECT_ID` | seu projeto |
-| Variable | `TF_STATE_BUCKET` | `<projeto>-tfstate` |
-| Variable | `TF_STATE_PREFIX` | `k8s-lab` |
-| Variable | `DOMAIN_NAME` | `utisuplementos.store` |
-| Variable | `LETSENCRYPT_EMAIL` | seu e-mail |
-
-Ou via CLI (o script imprime os comandos prontos):
-
-```bash
-gh secret set GCP_WORKLOAD_IDENTITY_PROVIDER --body "..."
-gh secret set GCP_SERVICE_ACCOUNT --body "..."
-gh variable set GCP_PROJECT_ID --body "seu-projeto"
-gh variable set TF_STATE_BUCKET --body "seu-projeto-tfstate"
-gh variable set TF_STATE_PREFIX --body "k8s-lab"
-gh variable set DOMAIN_NAME --body "utisuplementos.store"
-gh variable set LETSENCRYPT_EMAIL --body "seu-email@exemplo.com"
-```
-
----
-
-## 6. Passo 3 — Provisionar
+## 5. Passo 2 — Provisionar
 
 ```bash
 git init
@@ -189,7 +164,7 @@ cert-manager (tudo em background via serviço systemd, com retry).
 
 ```bash
 cd terraform
-cp terraform.tfvars.example terraform.tfvars   # ajuste project_id / e-mail
+cp terraform.tfvars.example terraform.tfvars   # ajuste os valores do seu ambiente
 cp backend.hcl.example backend.hcl             # ajuste o bucket
 terraform init -backend-config=backend.hcl
 terraform plan
@@ -198,7 +173,7 @@ terraform apply
 
 ---
 
-## 7. Passo 4 — Apontar o domínio
+## 6. Passo 3 — Apontar o domínio
 
 Depois do `apply`:
 
@@ -234,7 +209,7 @@ dig +short demo.utisuplementos.store
 
 ---
 
-## 8. Passo 5 — Subir um Ingress
+## 7. Passo 4 — Subir um Ingress
 
 ```bash
 # no master (ou com kubeconfig local)
@@ -266,7 +241,7 @@ Use qualquer subdomínio (`app.`, `api.`, `loja.`…) — o wildcard já resolve
 
 ---
 
-## 9. Passo 6 — Acessar o cluster
+## 8. Passo 5 — Acessar o cluster
 
 ```bash
 gcloud compute ssh utisup-lab-master --zone=us-central1-a --tunnel-through-iap
@@ -292,7 +267,7 @@ kubectl get nodes
 
 ---
 
-## 10. Parar / religar / destruir
+## 9. Parar / religar / destruir
 
 ```bash
 ./scripts/stop-cluster.sh    # desliga tudo (paga disco + IP fixo)
@@ -308,7 +283,7 @@ cd terraform && terraform destroy
 
 ---
 
-## 11. Como funciona o bootstrap (sem SSH manual)
+## 10. Como funciona o bootstrap (sem SSH manual)
 
 Cada VM recebe um `startup-script` gerado pelo Terraform com o papel
 (`master`/`worker`), o IP interno fixo do master (`10.128.0.10`) e um token de
@@ -333,7 +308,7 @@ gcloud compute ssh <vm> --zone=us-central1-a --tunnel-through-iap -- \
 
 ---
 
-## 12. Ajustes comuns
+## 11. Ajustes comuns
 
 | Quero… | Onde |
 |---|---|
@@ -350,7 +325,7 @@ gcloud compute ssh <vm> --zone=us-central1-a --tunnel-through-iap -- \
 
 ---
 
-## 13. Problemas comuns
+## 12. Problemas comuns
 
 **`curl https://demo.utisuplementos.store` retorna 404/timeout**
 → Veja `dig +short demo.utisuplementos.store` (tem que retornar o `ingress_ip`).
